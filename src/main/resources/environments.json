@@ -1,0 +1,48 @@
+{
+  "environments": {
+    "env-dev": {
+      "variables": {
+        "authConnectorId": "pingOneAuth-dev-connector"
+      },
+      "applications": [
+        { "id": "app-1", "name": "Customer Portal",  "type": "WEB_APP",    "protocol": "OPENID_CONNECT" },
+        { "id": "app-2", "name": "Admin Dashboard",  "type": "NATIVE_APP", "protocol": "OPENID_CONNECT" },
+        { "id": "app-3", "name": "Mobile App",       "type": "NATIVE_APP", "protocol": "OPENID_CONNECT" }
+      ],
+      "authenticationPolicies": [
+        { "id": "policy-1", "name": "Standard Login", "applicationIds": ["app-1", "app-2"] },
+        { "id": "policy-2", "name": "MFA Required",   "applicationIds": ["app-3"] }
+      ],
+      "connections": [
+        { "id": "conn-1", "name": "PingOne Auth", "connectorId": "${authConnectorId}" },
+        { "id": "conn-2", "name": "Google OAuth",  "connectorId": "googleConnector" }
+      ],
+      "flows": [
+        { "id": "flow-1", "name": "Standard Login Flow", "connectionIds": ["conn-1"] },
+        { "id": "flow-2", "name": "Social Login Flow",   "connectionIds": ["conn-1", "conn-2"] }
+      ]
+    },
+    "env-prod": {
+      "variables": {
+        "authConnectorId": "pingOneAuth-prod-connector"
+      },
+      "applications": [
+        { "id": "app-1", "name": "Customer Portal", "type": "WEB_APP",    "protocol": "OPENID_CONNECT" },
+        { "id": "app-2", "name": "Admin Dashboard", "type": "NATIVE_APP", "protocol": "SAML" },
+        { "id": "app-4", "name": "Legacy Portal",   "type": "WEB_APP",    "protocol": "SAML" }
+      ],
+      "authenticationPolicies": [
+        { "id": "policy-1", "name": "Standard Login",       "applicationIds": ["app-1"] },
+        { "id": "policy-3", "name": "Legacy Login",         "applicationIds": ["app-1"] },
+        { "id": "policy-4", "name": "Legacy Portal Policy", "applicationIds": ["app-4"] }
+      ],
+      "connections": [
+        { "id": "conn-1", "name": "PingOne Auth", "connectorId": "pingOneAuth-prod-connector" }
+      ],
+      "flows": [
+        { "id": "flow-1", "name": "Standard Login Flow", "connectionIds": ["conn-1"] },
+        { "id": "flow-3", "name": "Legacy Login Flow",   "connectionIds": ["conn-1"] }
+      ]
+    }
+  }
+}
