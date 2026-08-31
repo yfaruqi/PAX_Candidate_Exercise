@@ -7,6 +7,7 @@ import com.ping.envpromotion.model.Flow;
 import com.ping.envpromotion.service.EntitySimilarityScorerImpl;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -74,6 +75,30 @@ class EntitySimilarityScorerTest {
     }
 
     @Test
+    void applicationWithMatchingNullAttributesScoresOne() {
+        // name(3), type(2), and protocol(1) are null on both entities → 6/6 = 1.0
+        Application source = new Application("app-1", null, null, null);
+        Application target = new Application("app-1", null, null, null);
+
+        double score = scorer.score(source, target);
+
+        assertEquals(1.0, score, DELTA,
+                "Matching null attribute values should contribute their normal weights");
+    }
+
+    @Test
+    void applicationNullAttributeDoesNotMatchConcreteValue() {
+        // type(2) + protocol(1) match; name(3) is null only in source → 3/6 = 0.5
+        Application source = new Application("app-1", null, "WEB_APP", "OPENID_CONNECT");
+        Application target = new Application("app-1", "Portal", "WEB_APP", "OPENID_CONNECT");
+
+        double score = scorer.score(source, target);
+
+        assertEquals(3.0 / 6.0, score, DELTA,
+                "A null attribute must not match a concrete attribute value");
+    }
+
+    @Test
     void nameHasHigherInfluenceThanProtocol() {
         // Changing name costs more than changing protocol
         Application base   = new Application("app-1", "Portal", "WEB_APP", "OPENID_CONNECT");
@@ -120,6 +145,18 @@ class EntitySimilarityScorerTest {
         assertEquals(0.0, scorer.score(source, target), DELTA);
     }
 
+    @Test
+    void connectionWithMatchingNullAttributesScoresOne() {
+        // name(3) and connectorId(1) are null on both entities → 4/4 = 1.0
+        Connection source = new Connection("conn-1", null, null);
+        Connection target = new Connection("conn-1", null, null);
+
+        double score = scorer.score(source, target);
+
+        assertEquals(1.0, score, DELTA,
+                "Matching null attribute values should contribute their normal weights");
+    }
+
     // ---------------------------------------------------------------------------
     // AuthenticationPolicy scoring  (weights: name=3, applicationIds=1 → total=4)
     // ---------------------------------------------------------------------------
@@ -141,6 +178,16 @@ class EntitySimilarityScorerTest {
         assertEquals(3.0 / 4.0, scorer.score(source, target), DELTA);
     }
 
+    @Test
+    void policyWithMatchingNullFieldsScoresOne() {
+        // name(3) and applicationIds(1) are null on both entities → 4/4 = 1.0
+        AuthenticationPolicy source = new AuthenticationPolicy(null, null, Collections.emptyList());
+        AuthenticationPolicy target = new AuthenticationPolicy(null, null, Collections.emptyList());
+
+        assertEquals(1.0, scorer.score(source, target), DELTA,
+                "Matching null attribute values should contribute their normal weights");
+    }
+
     // ---------------------------------------------------------------------------
     // Flow scoring  (weights: name=3, connectionIds=1 → total=4)
     // ---------------------------------------------------------------------------
@@ -160,6 +207,16 @@ class EntitySimilarityScorerTest {
         Flow target = new Flow("flow-1", "Social Login Flow", List.of("conn-1"));
 
         assertEquals(3.0 / 4.0, scorer.score(source, target), DELTA);
+    }
+
+    @Test
+    void flowWithMatchingNullFieldsScoresOne() {
+        // name(3) and connectionIds(1) are null on both entities → 4/4 = 1.0
+        Flow source = new Flow(null, null, Collections.emptyList());
+        Flow target = new Flow(null, null, Collections.emptyList());
+
+        assertEquals(1.0, scorer.score(source, target), DELTA,
+                "Matching null attribute values should contribute their normal weights");
     }
 
     // ---------------------------------------------------------------------------
