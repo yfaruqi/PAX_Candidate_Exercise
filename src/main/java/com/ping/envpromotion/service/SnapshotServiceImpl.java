@@ -14,12 +14,15 @@ import java.util.HashMap;
 public class SnapshotServiceImpl implements SnapshotService {
 
     private final EnvironmentRepository environmentRepository;
+    private final DeepCopyService deepCopyService;
     private final Cache<String, Snapshot> snapshotsByEnvironment = Caffeine.newBuilder()
             .maximumSize(100)
+            //add expire policy
             .build();
 
-    public SnapshotServiceImpl(EnvironmentRepository environmentRepository) {
+    public SnapshotServiceImpl(EnvironmentRepository environmentRepository, DeepCopyService deepCopyService) {
         this.environmentRepository = environmentRepository;
+        this.deepCopyService = deepCopyService;
     }
 
     @Override
@@ -27,7 +30,7 @@ public class SnapshotServiceImpl implements SnapshotService {
         if (environmentId == null) {
             throw new IllegalArgumentException("Environment does not exist: null");
         }
-        return snapshotsByEnvironment.get(environmentId, this::loadSnapshot);
+        return deepCopyService.copy(snapshotsByEnvironment.get(environmentId, this::loadSnapshot));
     }
 
     private Snapshot loadSnapshot(String environmentId) {

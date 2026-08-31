@@ -428,7 +428,7 @@ class PromotionPlanServiceTest {
         //   DELETE: app-4, policy-3, policy-4, flow-3        = 4 deletes
         //   Total: 10 operations
         JsonEnvironmentRepository repo       = new JsonEnvironmentRepository();
-        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo);
+        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo, new DeepCopyService());
         PromotionPlanServiceImpl    service   = new PromotionPlanServiceImpl(snapshotSvc,
                 new VariableSubstitutionServiceImpl(),
                 new EntitySimilarityScorerImpl());
@@ -442,7 +442,7 @@ class PromotionPlanServiceTest {
     @Test
     void fullPromotionPlanFromDevToProdRespectsApplicationBeforePolicyOrdering() {
         JsonEnvironmentRepository repo       = new JsonEnvironmentRepository();
-        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo);
+        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo, new DeepCopyService());
         PromotionPlanServiceImpl    service   = new PromotionPlanServiceImpl(snapshotSvc,
                 new VariableSubstitutionServiceImpl(),
                 new EntitySimilarityScorerImpl());
@@ -462,7 +462,7 @@ class PromotionPlanServiceTest {
     @Test
     void fullPromotionPlanFromDevToProdRespectsDeleteOrdering() {
         JsonEnvironmentRepository repo       = new JsonEnvironmentRepository();
-        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo);
+        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo, new DeepCopyService());
         PromotionPlanServiceImpl    service   = new PromotionPlanServiceImpl(snapshotSvc,
                 new VariableSubstitutionServiceImpl(),
                 new EntitySimilarityScorerImpl());
@@ -482,7 +482,7 @@ class PromotionPlanServiceTest {
     @Test
     void fullPromotionPlanUpdateOperationsCarrySimilarityScores() {
         JsonEnvironmentRepository repo       = new JsonEnvironmentRepository();
-        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo);
+        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo, new DeepCopyService());
         PromotionPlanServiceImpl    service   = new PromotionPlanServiceImpl(snapshotSvc,
                 new VariableSubstitutionServiceImpl(),
                 new EntitySimilarityScorerImpl());
@@ -500,7 +500,7 @@ class PromotionPlanServiceTest {
         // conn-1 in env-dev uses ${authConnectorId}; when resolved with env-prod's variables
         // it becomes "pingOneAuth-prod-connector" — the same value env-prod already has.
         JsonEnvironmentRepository repo       = new JsonEnvironmentRepository();
-        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo);
+        SnapshotServiceImpl        snapshotSvc = new SnapshotServiceImpl(repo, new DeepCopyService());
         PromotionPlanServiceImpl    service   = new PromotionPlanServiceImpl(snapshotSvc,
                 new VariableSubstitutionServiceImpl(),
                 new EntitySimilarityScorerImpl());

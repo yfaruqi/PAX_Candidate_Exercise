@@ -56,6 +56,7 @@ public class EntitySimilarityScorerImpl implements EntitySimilarityScorer {
         if (Objects.equals(source.getName(), target.getName())) {
             matchedWeight += 3;
         }
+        //do explicit deep equals instead
         if (Objects.equals(source.getConnectionIds(), target.getConnectionIds())) {
             matchedWeight += 1;
         }
