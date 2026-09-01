@@ -106,13 +106,7 @@ Implement them in the order listed below — each builds on the previous.
 
 ### 1. `SnapshotServiceImpl.snapshot(String environmentId)`
 
-Load the environment from `EnvironmentRepository` and return a fully populated `Snapshot`.
-
-- Throw `IllegalArgumentException` if the environment does not exist.
-- Populate `snapshot.variables` from the environment's variable map.
-- Consider that `snapshot()` may be called multiple times for the same environment within a
-  single workflow. What is the cost of calling the repository repeatedly, and how can you
-  avoid it?
+Implement the `snapshot()` method to capture and return a snapshot of the environment configuration.
 
 ### 2. `VariableSubstitutionServiceImpl`
 
@@ -154,28 +148,7 @@ Example — Application where name and type match but protocol differs:
 
 ### 4. `PromotionPlanServiceImpl.buildPromotionPlan(String sourceEnvironmentId, String targetEnvironmentId)`
 
-Snapshot both environments and produce a `PromotionPlan` with an ordered list of
-`PromotionOperation` objects.
-
-**Variable resolution:** for each source entity, resolve `${variable}` placeholders using
-the **target** environment's variables before comparing. This prevents spurious UPDATE
-operations for attributes that are logically the same across environments but stored under
-different literal values in each env.
-
-**Diff logic:** compare the resolved source entities against the target:
-- `CREATE` — resolved entity exists in source but not in target (matched by id)
-- `UPDATE` — resolved entity exists in both but they differ (full equality check)
-- `DELETE` — entity exists in target but not in source (matched by id)
-
-**Similarity scores:** for UPDATE operations, compute a score via `EntitySimilarityScorer`
-(pass the resolved source entity and the target entity). Store it on the `PromotionOperation`.
-CREATE and DELETE operations must have `null` `similarityScore`.
-
-**Operation ordering:**
-- For `CREATE` and `UPDATE`: independent entities (`Application`, `Connection`) before
-  dependent entities (`AuthenticationPolicy`, `Flow`)
-- For `DELETE`: dependent entities (`AuthenticationPolicy`, `Flow`) before the entities
-  they reference (`Application`, `Connection`)
+Implement the `buildPromotionPlan()` method to create a promotion plan for updating the target environment configuration with the source environment.
 
 ---
 
