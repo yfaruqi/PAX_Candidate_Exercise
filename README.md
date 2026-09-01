@@ -148,7 +148,22 @@ Example — Application where name and type match but protocol differs:
 
 ### 4. `PromotionPlanServiceImpl.buildPromotionPlan(String sourceEnvironmentId, String targetEnvironmentId)`
 
-Implement the `buildPromotionPlan()` method to create a promotion plan for updating the target environment configuration with the source environment.
+Snapshot both environments and produce a `PromotionPlan` with an ordered list of
+`PromotionOperation` objects.
+
+**Variable resolution:** for each source entity, resolve `${variable}` placeholders using
+the **target** environment's variables before comparing. This prevents spurious UPDATE
+operations for attributes that are logically the same across environments but stored under
+different literal values in each env.
+
+**Diff logic:** compare the resolved source entities against the target:
+- `CREATE` — resolved entity exists in source but not in target (matched by id)
+- `UPDATE` — resolved entity exists in both but they differ (full equality check)
+- `DELETE` — entity exists in target but not in source (matched by id)
+
+**Similarity scores:** for UPDATE operations, compute a score via `EntitySimilarityScorer`
+(pass the resolved source entity and the target entity). Store it on the `PromotionOperation`.
+CREATE and DELETE operations must have `null` `similarityScore`.
 
 ---
 
