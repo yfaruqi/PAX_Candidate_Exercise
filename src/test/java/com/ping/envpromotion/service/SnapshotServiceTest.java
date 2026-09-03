@@ -21,7 +21,7 @@ class SnapshotServiceTest {
 
     @BeforeEach
     void setUp() {
-        snapshotService = new SnapshotServiceImpl(new JsonEnvironmentRepository());
+        snapshotService = new SnapshotServiceImpl(new JsonEnvironmentRepository(), new DeepCopyService());
     }
 
     @Test
@@ -91,12 +91,25 @@ class SnapshotServiceTest {
         when(mockRepository.exists("env-test")).thenReturn(true);
         when(mockRepository.findById("env-test")).thenReturn(env);
 
-        SnapshotServiceImpl service = new SnapshotServiceImpl(mockRepository);
+        SnapshotServiceImpl service = new SnapshotServiceImpl(mockRepository, new DeepCopyService());
         service.snapshot("env-test");
         service.snapshot("env-test");
 
         // The repository should be consulted only once for the same environment
         verify(mockRepository, times(1)).findById("env-test");
+    }
+
+    @Test
+    void snapshotReturnsAnIndependentCopyOfTheCachedSnapshot() {
+        Snapshot firstSnapshot = snapshotService.snapshot("env-dev");
+        firstSnapshot.getVariables().put("authConnectorId", "changed");
+        firstSnapshot.getApplications().getFirst().setName("Changed App");
+
+        Snapshot secondSnapshot = snapshotService.snapshot("env-dev");
+
+        assertNotSame(firstSnapshot, secondSnapshot);
+        assertEquals("pingOneAuth-dev-connector", secondSnapshot.getVariables().get("authConnectorId"));
+        assertNotEquals("Changed App", secondSnapshot.getApplications().getFirst().getName());
     }
 
     @Test
